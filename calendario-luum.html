@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Contenido — LUUM</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #EBEAE6;
+      color: #454447;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background-color: #7F8A80;
+      padding: 40px 48px 36px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    header h1 {
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #EBEAE6;
+      opacity: 0.75;
+      margin-bottom: 6px;
+    }
+
+    header h2 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #EBEAE6;
+      letter-spacing: 0.04em;
+    }
+
+    header .meta {
+      text-align: right;
+      color: #EBEAE6;
+      opacity: 0.7;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 52px 32px 80px;
+    }
+
+    /* month label */
+    .month-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #987D65;
+      margin-bottom: 28px;
+    }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 24px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(69,68,71,0.08);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(69,68,71,0.13);
+    }
+
+    /* thumbnail wrapper */
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9/16;
+      background: #d5d4d0;
+      overflow: hidden;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover .thumb-wrap img {
+      transform: scale(1.03);
+    }
+
+    /* play overlay */
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(127,138,128,0.0);
+      transition: background 0.2s ease;
+    }
+
+    .card:hover .play-overlay {
+      background: rgba(127,138,128,0.30);
+    }
+
+    .play-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #EBEAE6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover .play-btn {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .play-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: #7F8A80;
+      margin-left: 3px;
+    }
+
+    /* card body */
+    .card-body {
+      padding: 18px 18px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-date {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #987D65;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #454447;
+      line-height: 1.35;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 14px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7F8A80;
+      text-decoration: none;
+      font-weight: 700;
+      border-top: 1px solid #EBEAE6;
+      transition: color 0.15s ease;
+    }
+
+    .card-link:hover {
+      color: #987D65;
+    }
+
+    .card-link svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.15s ease;
+    }
+
+    .card-link:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* ── STATUS BADGE ── */
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    .badge-upcoming {
+      background: #EBEAE6;
+      color: #987D65;
+    }
+
+    .badge-today {
+      background: #7F8A80;
+      color: #EBEAE6;
+    }
+
+    .badge-past {
+      background: #e0dfda;
+      color: #999;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 0 0 48px;
+      font-size: 12px;
+      color: #987D65;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Calendario de Contenido</h1>
+      <h2>LUUM</h2>
+    </div>
+    <div class="meta">
+      Semana del 22 de junio, 2025<br>
+      4 publicaciones programadas
+    </div>
+  </header>
+
+  <main>
+    <p class="month-label">Junio 2025</p>
+
+    <div class="grid" id="calendar-grid">
+      <!-- Cards generadas por JS -->
+    </div>
+  </main>
+
+  <footer>LUUM &nbsp;·&nbsp; Contenido Semanal</footer>
+
+  <script>
+    const videos = [
+      {
+        date: new Date(2025, 5, 22), // 22 jun
+        label: "Video 1",
+        portadaId: "1TBaZp8j2beJbVcU_eVRIqGdzx-AcoXrg",
+        videoId: "1NRSY0TbTrr22SLzTPElp4Yqy1W9Uk2zx",
+      },
+      {
+        date: new Date(2025, 5, 23), // 23 jun
+        label: "Video 2",
+        portadaId: "1ICO8m2RygtYIhhceGuIpcAtQ4ynnTp-M",
+        videoId: "1bHW8ORHffzC2Wqtbgdu17Kyabl7o_qN0",
+      },
+      {
+        date: new Date(2025, 5, 24), // 24 jun
+        label: "Video 3",
+        portadaId: "16tzrqLP_V9y4E_d49YdA1EY3me2qBp3p",
+        videoId: "1vwel1Jas_ydgAmcnZSjI3dtlAKq7zG9r",
+      },
+      {
+        date: new Date(2025, 5, 25), // 25 jun
+        label: "Video 4",
+        portadaId: "16bKVSt8vC8Emlk_08W4Q9NSBwEEbl-TN",
+        videoId: "1rxMIB7rsMXpIYEILBJ4mMk6f4jyyCDUW",
+      },
+    ];
+
+    const DAYS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+    const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+    function formatDate(d) {
+      return `${DAYS[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+    }
+
+    function getStatus(d) {
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const dd = new Date(d);
+      dd.setHours(0,0,0,0);
+      if (dd.getTime() === today.getTime()) return "today";
+      if (dd < today) return "past";
+      return "upcoming";
+    }
+
+    const statusLabel = { today: "Hoy", upcoming: "Próximo", past: "Publicado" };
+    const badgeClass  = { today: "badge-today", upcoming: "badge-upcoming", past: "badge-past" };
+
+    const grid = document.getElementById("calendar-grid");
+
+    videos.forEach(v => {
+      const status = getStatus(v.date);
+      const thumbSrc = `https://drive.google.com/thumbnail?id=${v.portadaId}&sz=w600`;
+      const videoUrl = `https://drive.google.com/file/d/${v.videoId}/view`;
+
+      const card = document.createElement("a");
+      card.href = videoUrl;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+      card.className = "card";
+      card.style.textDecoration = "none";
+
+      card.innerHTML = `
+        <div class="thumb-wrap">
+          <img src="${thumbSrc}" alt="Portada ${v.label}" loading="lazy" />
+          <div class="play-overlay">
+            <div class="play-btn">
+              <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="badge ${badgeClass[status]}">${statusLabel[status]}</span>
+          <div class="card-date">${formatDate(v.date)}</div>
+          <div class="card-title">${v.label}</div>
+          <span class="card-link">
+            Ver video
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+          </span>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    });
+  </script>
+
+</body>
+</html>
